@@ -422,6 +422,8 @@ public static class GameBundleScanner
         return null;
     }
 
+    private const long MaxAudioResourceBytes = 512L * 1024 * 1024; // 512 MB
+
     private static byte[]? ReadAudioClipResourceBytes(BundleFileInstance bunInst, AssetTypeValueField bf)
     {
         var res = bf["m_Resource"];
@@ -430,7 +432,7 @@ public static class GameBundleScanner
             string source = res["m_Source"].AsString;
             long offset = res["m_Offset"].AsLong;
             long size = res["m_Size"].AsLong;
-            if (!string.IsNullOrEmpty(source) && size > 0)
+            if (!string.IsNullOrEmpty(source) && offset >= 0 && size > 0 && size <= MaxAudioResourceBytes)
             {
                 string fileName = Path.GetFileName(source);
                 foreach (var dir in bunInst.file.BlockAndDirInfo.DirectoryInfos)
@@ -439,7 +441,12 @@ public static class GameBundleScanner
                         dir.Name.EndsWith(fileName, StringComparison.OrdinalIgnoreCase))
                     {
                         var reader = bunInst.file.DataReader;
-                        reader.Position = dir.Offset + offset;
+                        if (offset > dir.DecompressedSize || size > dir.DecompressedSize - offset)
+                            return null;
+                        long pos = dir.Offset + offset;
+                        if (pos < 0 || pos > reader.BaseStream.Length || size > reader.BaseStream.Length - pos)
+                            return null;
+                        reader.Position = pos;
                         return reader.ReadBytes((int)size);
                     }
                 }
