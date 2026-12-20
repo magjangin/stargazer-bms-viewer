@@ -1,6 +1,6 @@
 # stargazer-bms-viewer (`AGENTS.md`)
 
-**Sixtar Gate: STARGAZER** 전용 독립 번들 BMS 뷰어 & 추출기(`.NET 10.0` + `Avalonia 12.2.1` + `AssetsTools.NET 3.0.2` + `Fmod5Sharp 3.0.1`).
+**Sixtar Gate: STARGAZER (Steam App ID `3446490`, Build `21205351`, LastUpdated `2026-01-10`, `AutoUpdateBehavior=0` 미고정)** 전용 독립 번들 BMS 뷰어 & 추출기(`.NET 10.0` + `Avalonia 12.2.1` + `AssetsTools.NET 3.0.2` + `Fmod5Sharp 3.0.1`).
 
 ## 주요 구성
 - `Program.cs` / `App.axaml.cs`: `App.FixedGame = GameKind.Stargazer` 고정 실행 진입점.
