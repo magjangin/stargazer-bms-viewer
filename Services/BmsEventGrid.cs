@@ -17,6 +17,7 @@ public sealed class BmsEventGrid
     public const int FineTicks = 768;
     private const int FinePerBase = FineTicks / BaseTicks;
     private const double SameTimeEpsilon = 1e-9;
+    private const double MaxBeat = 1_000_000.0;
 
     private readonly record struct Slot(string Code, bool IsEnd, double Beat);
 
@@ -28,6 +29,11 @@ public sealed class BmsEventGrid
     /// <summary>단노트/BPM 등 단일 이벤트 배치. 실패 시 MergedCount 증가 후 false.</summary>
     public bool PlaceTap(double beat, string channel, string code, string? spareChannel = null)
     {
+        if (!double.IsFinite(beat) || beat > MaxBeat)
+        {
+            MergedCount++;
+            return false;
+        }
         foreach (var ch in Candidates(channel, spareChannel))
         {
             long pos = Resolve(ch, beat, isEnd: false, minPos: long.MinValue);
@@ -45,6 +51,11 @@ public sealed class BmsEventGrid
     /// </summary>
     public bool PlaceHold(double startBeat, double endBeat, string channel, string startCode, string endCode, string? spareChannel = null)
     {
+        if (!double.IsFinite(startBeat) || !double.IsFinite(endBeat) || startBeat > MaxBeat || endBeat > MaxBeat)
+        {
+            MergedCount++;
+            return false;
+        }
         foreach (var ch in Candidates(channel, spareChannel))
         {
             long sp = Resolve(ch, startBeat, isEnd: false, minPos: long.MinValue);

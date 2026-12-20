@@ -31,5 +31,7 @@ A standalone bundle BMS viewer & exporter for **Sixtar Gate: STARGAZER**.
 ## Build & Run
 ```powershell
 dotnet build StargazerBmsViewer.csproj -c Release
+dotnet test StargazerBmsViewer.Tests\StargazerBmsViewer.Tests.csproj -c Release
 dotnet run --project StargazerBmsViewer.csproj -c Release
 ```
+- Run `publish.bat` to produce a single-file `win-x64` EXE (framework-dependent) under `publish\`, or `run.bat` to launch the built executable.

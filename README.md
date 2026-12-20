@@ -29,5 +29,7 @@
 ## 빌드 및 실행
 ```powershell
 dotnet build StargazerBmsViewer.csproj -c Release
+dotnet test StargazerBmsViewer.Tests\StargazerBmsViewer.Tests.csproj -c Release
 dotnet run --project StargazerBmsViewer.csproj -c Release
 ```
+- 단일 파일 EXE(`win-x64`, .NET 런타임 필요) 빌드는 `publish.bat`, 자동 실행은 `run.bat`을 사용할 수 있습니다.

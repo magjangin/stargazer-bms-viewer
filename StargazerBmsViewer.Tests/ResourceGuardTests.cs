@@ -52,4 +52,26 @@ public sealed class ResourceGuardTests
         Assert.True(GameBundleScanner.IsValidResourceSlice(100, 1000, 0, 500, streamLength: -1));
         Assert.False(GameBundleScanner.IsValidResourceSlice(100, 1000, 900, 500, streamLength: -1));
     }
+
+    [Theory]
+    [InlineData(512, 512, 512L * 512 * 4)]
+    [InlineData(8192, 8192, 8192L * 8192 * 4)]
+    public void AcceptsValidTextureDimensions(int width, int height, long expectedBytes)
+    {
+        Assert.True(GameBundleScanner.IsValidTextureSize(width, height, out long bytes));
+        Assert.Equal(expectedBytes, bytes);
+    }
+
+    [Theory]
+    [InlineData(0, 100)]
+    [InlineData(100, 0)]
+    [InlineData(-4, 100)]
+    [InlineData(16384, 16384)]               // 1GB > 512MB
+    [InlineData(65536, 65536)]               // int 오버플로
+    [InlineData(int.MaxValue, int.MaxValue)] // 극단값
+    public void RejectsInvalidOrOversizedTextureDimensions(int width, int height)
+    {
+        Assert.False(GameBundleScanner.IsValidTextureSize(width, height, out long bytes));
+        Assert.Equal(0, bytes);
+    }
 }

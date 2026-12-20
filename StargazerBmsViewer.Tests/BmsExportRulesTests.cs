@@ -124,6 +124,76 @@ public sealed class BmsExportRulesTests
         Assert.Equal("Hard (3).bms", FileNameSanitizer.MakeUniqueFileName("Hard", ".bms", used));
     }
 
+    [Fact]
+    public void Sanitize_DoesNotSplitUtf16SurrogatePairAtMaxLength()
+    {
+        string input = new string('a', 119) + "🎵tail";
+        string sanitized = FileNameSanitizer.Sanitize(input);
+        Assert.Equal(119, sanitized.Length);
+        Assert.False(char.IsHighSurrogate(sanitized[^1]));
+    }
+
+    [Fact]
+    public void MikazukiParser_HandlesBomNonFiniteValuesAndConsecutiveHoldStarts()
+    {
+        const string chartText = "\uFEFF" + """
+            #MKV::10000
+            #TPO::VAL:1e309
+            #LNE::UID:a/LID:UP
+            #ARB::BPM:1e309/LEN:[0,48]
+            #ARB::BPM:120/LEN:[192,48]
+            #NOT::PTR:a/VAL:[0,1]/LNK:1
+            #NOT::PTR:a/VAL:[1,1]/LNK:1
+            #NOT::PTR:a/VAL:[2,1]/LNK:2
+            """;
+
+        var chart = MikazukiParser.Parse(GameKind.Stargazer, "sg", "07_S", chartText);
+        Assert.Equal(120.0, chart.InitialBpm);
+        Assert.Equal(2, chart.Notes.Count);
+        Assert.Equal(1, chart.TapCount);
+        Assert.Equal(1, chart.HoldCount);
+        Assert.All(chart.Notes, n => Assert.True(double.IsFinite(n.TimeSec) && double.IsFinite(n.MeasureBeat)));
+    }
+
+    [Fact]
+    public void Grid_RejectsNonFiniteAndExcessiveBeats()
+    {
+        var grid = new BmsEventGrid();
+        Assert.False(grid.PlaceTap(double.NaN, "16", "01"));
+        Assert.False(grid.PlaceTap(double.PositiveInfinity, "16", "01"));
+        Assert.False(grid.PlaceTap(2_000_000.0, "16", "01"));
+        Assert.False(grid.PlaceHold(0.0, double.NaN, "16", "02", "03"));
+        Assert.Equal(4, grid.MergedCount);
+    }
+
+    [Fact]
+    public void Export_SkipsInvalidBpmsAndStripsHeaderNewlines()
+    {
+        var chart = new ParsedChart(
+            GameKind.Stargazer,
+            "sg\r\n#BPM 999",
+            "07_S\nX",
+            double.NaN,
+            2.0,
+            ["UP"],
+            [new ParsedNote(0.0, 0.0, 0.0, 0.0, 0, "UP", NoteKind.Tap)],
+            [
+                new BpmEvent(0.0, 0.0, 120.0),
+                new BpmEvent(1.0, 0.5, double.NaN),
+                new BpmEvent(1.0, 0.5, 0.0),
+                new BpmEvent(1.0, 0.5, double.PositiveInfinity),
+                new BpmEvent(1.0, 0.5, 180.0)
+            ],
+            "raw");
+
+        var bms = BmsExporter.ToBms(chart);
+        Assert.Contains("#TITLE sg  #BPM 999 [07_S X]" + Environment.NewLine, bms);
+        Assert.Contains("#BPM 120" + Environment.NewLine, bms);
+        Assert.Contains("#BPM01 180" + Environment.NewLine, bms);
+        Assert.DoesNotContain("NaN", bms);
+        Assert.DoesNotContain("Infinity", bms);
+    }
+
     private static ParsedChart Chart(IReadOnlyList<ParsedNote> notes) => new(
         GameKind.Stargazer, "sg", "07_S", 120.0, 2.0, ["UP", "LEFT"], notes,
         [new BpmEvent(0.0, 0.0, 120.0)], "raw");

@@ -31,5 +31,7 @@
 ## 构建与运行
 ```powershell
 dotnet build StargazerBmsViewer.csproj -c Release
+dotnet test StargazerBmsViewer.Tests\StargazerBmsViewer.Tests.csproj -c Release
 dotnet run --project StargazerBmsViewer.csproj -c Release
 ```
+- 可运行 `publish.bat` 生成 `win-x64` 单文件 EXE（依赖 .NET 运行时），或运行 `run.bat` 直接启动。

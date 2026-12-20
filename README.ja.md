@@ -31,5 +31,7 @@
 ## ビルドと実行
 ```powershell
 dotnet build StargazerBmsViewer.csproj -c Release
+dotnet test StargazerBmsViewer.Tests\StargazerBmsViewer.Tests.csproj -c Release
 dotnet run --project StargazerBmsViewer.csproj -c Release
 ```
+- 単一ファイル EXE（`win-x64`、.NET ランタイム必要）のビルドは `publish.bat`、起動は `run.bat` を使用できます。
