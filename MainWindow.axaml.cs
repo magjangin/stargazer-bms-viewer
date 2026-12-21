@@ -205,25 +205,25 @@ public partial class MainWindow : Window
 
     private async void OnChartSelected(object? sender, SelectionChangedEventArgs e)
     {
-        int songIdx = SongList.SelectedIndex;
+        var song = _currentSong;
         int chartIdx = ChartCombo.SelectedIndex;
-        if (songIdx < 0 || songIdx >= _filteredSongs.Count) return;
-        if (chartIdx < 0 || chartIdx >= _currentSlots.Count) return;
+        if (song == null || chartIdx < 0 || chartIdx >= _currentSlots.Count) return;
 
-        var song = _filteredSongs[songIdx];
         var slot = _currentSlots[chartIdx];
         int generation = ++_chartLoadGeneration;
         _currentChart = null;
         _currentBms = string.Empty;
         _currentWarning = string.Empty;
+        ClearChartPreview();
         UpdateExportButtons();
         StatusText.Text = $"{song.Title} / {slot.Name} 읽는 중...";
 
         try
         {
             var chart = await Task.Run(() => GameBundleScanner.LoadChart(song, slot));
-            var export = await Task.Run(() => BmsExporter.Export(chart, song.Title));
             if (generation != _chartLoadGeneration) return; // 그 사이 다른 곡/차트가 선택됨
+            var export = await Task.Run(() => BmsExporter.Export(chart, song.Title));
+            if (generation != _chartLoadGeneration) return; // 내보내기 중 다른 곡/차트가 선택됨
             string bms = export.Text;
             _currentChart = chart;
             _currentBms = bms;

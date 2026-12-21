@@ -1,3 +1,4 @@
+using System.Buffers;
 using System.Collections.Concurrent;
 using System.Diagnostics;
 using System.Text;
@@ -363,13 +364,22 @@ public static class GameBundleScanner
 
             int w = tex.m_Width;
             int h = tex.m_Height;
-            byte[] flipped = new byte[expectedBytes];
             int stride = w * 4;
-            for (int y = 0; y < h; y++)
+            byte[] flipped;
+            if (bgra.Length == expectedBytes)
             {
-                int srcOffset = (h - 1 - y) * stride;
-                int dstOffset = y * stride;
-                Buffer.BlockCopy(bgra, srcOffset, flipped, dstOffset, stride);
+                FlipRowsInPlace(bgra, h, stride);
+                flipped = bgra;
+            }
+            else
+            {
+                flipped = new byte[expectedBytes];
+                for (int y = 0; y < h; y++)
+                {
+                    int srcOffset = (h - 1 - y) * stride;
+                    int dstOffset = y * stride;
+                    Buffer.BlockCopy(bgra, srcOffset, flipped, dstOffset, stride);
+                }
             }
             return (w, h, flipped);
         }
@@ -381,6 +391,27 @@ public static class GameBundleScanner
         finally
         {
             am.UnloadAll(true);
+        }
+    }
+
+    private static void FlipRowsInPlace(byte[] buffer, int height, int stride)
+    {
+        if (height <= 1) return;
+        byte[] temp = ArrayPool<byte>.Shared.Rent(stride);
+        try
+        {
+            for (int y = 0; y < height / 2; y++)
+            {
+                int topOffset = y * stride;
+                int bottomOffset = (height - 1 - y) * stride;
+                Buffer.BlockCopy(buffer, topOffset, temp, 0, stride);
+                Buffer.BlockCopy(buffer, bottomOffset, buffer, topOffset, stride);
+                Buffer.BlockCopy(temp, 0, buffer, bottomOffset, stride);
+            }
+        }
+        finally
+        {
+            ArrayPool<byte>.Shared.Return(temp);
         }
     }
 
