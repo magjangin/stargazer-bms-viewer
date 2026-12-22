@@ -52,6 +52,8 @@ public static class GameBundleScanner
         {
             if (Path.HasExtension(file)) continue;
             string songId = Path.GetFileName(file);
+            // Unity가 폴더마다 만드는 AssetBundleManifest 번들(`Tracks`)은 곡이 아니다
+            if (songId.Equals("Tracks", StringComparison.OrdinalIgnoreCase)) continue;
             var charts = new List<ChartSlot>();
             string manifestPath = file + ".manifest";
             if (File.Exists(manifestPath))
