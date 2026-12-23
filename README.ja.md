@@ -11,6 +11,10 @@
 - `StreamingAssets\Common\jackets` から楽曲ごとのカバーアートを抽出
 - `#BMSEDITER_PROFILE stargazer`（`16, 12, 13, 11` チャンネル、`#WAV02 hold_start.wav` / `#WAV03 hold_end.wav`）形式で `.bms` を生成
 
+## 使い方のヒント
+- ゲームフォルダーは **폴더 찾기…**（参照）で選ぶか、ウィンドウにドロップします。
+- ショートカット: `Ctrl+F` 検索、`Ctrl+E` フォルダーごと抽出、`Ctrl+S` `.bms` 書き出し、`F5` 再スキャン
+
 ## BMS 出力ルール
 - チャンネルとキー音コードは上記の `#BMSEDITER_PROFILE` 形式に従います。
 - オーディオオフセット: 0 小節目は音源の `#TPO::VAL`（ms）地点から始まるため、`-TPO` を書き込みます。`#BMSEDITER_OFFSET <ms>` は `#BMSEDITER_PROFILE` の直下に `0.####` 形式で書き、0 の場合は省略します（エディタの規則: 譜面時刻 = 音声時刻 + ms/1000、±60000ms 制限）。
@@ -24,7 +28,7 @@
 
 ## 技術スタック
 - `.NET 10.0`
-- `Avalonia 12.2.1`
+- `Avalonia 12.2.2`
 - `AssetsTools.NET 3.0.2`
 - `Fmod5Sharp 3.0.1`
 

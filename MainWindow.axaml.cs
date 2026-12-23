@@ -38,6 +38,7 @@ public partial class MainWindow : Window
     {
         _fixedGame = fixedGame;
         InitializeComponent();
+        InitGuide();
         if (fixedGame is { } g)
         {
             GameCombo.IsVisible = false;
