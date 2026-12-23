@@ -7,6 +7,7 @@
 A standalone bundle BMS viewer & exporter for **Sixtar Gate: STARGAZER**.
 
 ## Features
+- Song list: jackets on the left like the in-game list, with song title, artist and levels; search by title, artist or ID
 - Parses and extracts plain-text `Mikazuki (#MKV::10000)` charts (`04_C`, `07_S`, `10_V`) and `AudioClip (track)` (`.ogg`) from the `StreamingAssets\Tracks\*` bundles
 - Extracts each song's cover art from `StreamingAssets\Common\jackets`
 - Generates `.bms` in the `#BMSEDITER_PROFILE stargazer` format (channels `16, 12, 13, 11`, `#WAV02 hold_start.wav` / `#WAV03 hold_end.wav`)

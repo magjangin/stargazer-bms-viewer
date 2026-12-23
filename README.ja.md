@@ -7,6 +7,7 @@
 **Sixtar Gate: STARGAZER** 専用のスタンドアロン・バンドル BMS ビューア & エクスポーターです。
 
 ## 主な機能
+- 曲リスト：ゲーム画面のように左端にジャケットを表示し、曲名・アーティスト・難易度も並びます。曲名・アーティスト・IDで検索できます。
 - `StreamingAssets\Tracks\*` バンドルから平文の `Mikazuki (#MKV::10000)` 譜面（`04_C`、`07_S`、`10_V`）と `AudioClip (track)`（`.ogg`）を解析・抽出
 - `StreamingAssets\Common\jackets` から楽曲ごとのカバーアートを抽出
 - `#BMSEDITER_PROFILE stargazer`（`16, 12, 13, 11` チャンネル、`#WAV02 hold_start.wav` / `#WAV03 hold_end.wav`）形式で `.bms` を生成

@@ -7,6 +7,7 @@ using AssetsTools.NET.Extra;
 using AssetsTools.NET.Texture;
 using Fmod5Sharp;
 using Fmod5Sharp.FmodTypes;
+using Hwa.Jackets;
 using RhythmBmsViewer.Core.Models;
 using RhythmBmsViewer.Core.Parsers;
 
@@ -46,6 +47,7 @@ public static class GameBundleScanner
 
         string jacketsBundle = Path.Combine(saDir, "Common", "jackets");
         string? coverBundle = File.Exists(jacketsBundle) ? jacketsBundle : null;
+        var titles = StargazerTitles.Load(saDir);
 
         var list = new List<SongEntry>();
         foreach (var file in Directory.GetFiles(tracksDir))
@@ -79,9 +81,16 @@ public static class GameBundleScanner
             if (charts.Count == 0)
                 charts.Add(new ChartSlot("default", file));
 
-            list.Add(new SongEntry(GameKind.Stargazer, songId, songId, file, charts, coverBundle, songId, null, file, "track"));
+            var title = titles.GetValueOrDefault(songId);
+            list.Add(new SongEntry(GameKind.Stargazer, songId, songId, file, charts, coverBundle, songId, null, file, "track")
+            {
+                GameTitle = title?.Title,
+                Artist = title?.Artist,
+                Level = title?.Level,
+                Jacket = coverBundle != null ? new JacketRef(coverBundle, songId) : null,
+            });
         }
-        list.Sort((a, b) => string.Compare(a.Title, b.Title, StringComparison.OrdinalIgnoreCase));
+        list.Sort((a, b) => string.Compare(a.ListTitle, b.ListTitle, StringComparison.CurrentCultureIgnoreCase));
         return list;
     }
 

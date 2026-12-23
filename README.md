@@ -5,6 +5,7 @@
 **Sixtar Gate: STARGAZER** 전용 독립 번들 BMS 뷰어 & 추출기입니다.
 
 ## 주요 기능
+- 곡 목록: 게임 화면처럼 맨 왼쪽에 자켓이 보이고 곡 제목·아티스트·난이도로 보여 주며, 제목·아티스트·ID로 검색됩니다.
 - `StreamingAssets\Tracks\*` 번들에서 평문 `Mikazuki (#MKV::10000)` 차트(`04_C`, `07_S`, `10_V`) 및 `AudioClip (track)`(`.ogg`) 파싱·추출
 - `StreamingAssets\Common\jackets`에서 곡별 커버 이미지 추출
 - `#BMSEDITER_PROFILE stargazer` (`16, 12, 13, 11` 채널, `#WAV02 hold_start.wav` / `#WAV03 hold_end.wav`) 규격으로 `.bms` 생성

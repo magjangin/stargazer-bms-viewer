@@ -7,6 +7,7 @@
 **Sixtar Gate: STARGAZER** 专用的独立资源包 BMS 查看器与导出工具。
 
 ## 主要功能
+- 曲目列表：像游戏里一样在最左侧显示封面，并列出曲名、艺术家和难度；可按曲名、艺术家或 ID 搜索。
 - 从 `StreamingAssets\Tracks\*` 资源包中解析并提取明文 `Mikazuki (#MKV::10000)` 谱面（`04_C`、`07_S`、`10_V`）和 `AudioClip (track)`（`.ogg`）
 - 从 `StreamingAssets\Common\jackets` 提取每首曲目的封面图
 - 按 `#BMSEDITER_PROFILE stargazer`（`16, 12, 13, 11` 通道，`#WAV02 hold_start.wav` / `#WAV03 hold_end.wav`）格式生成 `.bms`
