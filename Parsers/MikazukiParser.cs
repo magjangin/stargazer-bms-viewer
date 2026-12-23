@@ -144,7 +144,7 @@ public static partial class MikazukiParser
         foreach (var (laneIdx, start) in activeHolds)
             notes.Add(new ParsedNote(start.TimeSec, start.TimeSec, start.Beat, start.Beat, laneIdx, start.LaneName, NoteKind.Tap));
 
-        notes.Sort((a, b) => a.TimeSec.CompareTo(b.TimeSec));
+        notes = notes.OrderBy(n => n.TimeSec).ToList(); // 같은 시각이면 채보에 적힌 순서를 지킨다 (List.Sort는 뒤섞는다)
         double duration = notes.Count > 0 ? notes.Max(n => n.EndTimeSec) : currentTimeSec;
         if (initialBpm <= 0) initialBpm = 120.0;
 

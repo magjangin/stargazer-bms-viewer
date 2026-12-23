@@ -248,7 +248,8 @@ public static class GameBundleScanner
         var am = new AssetsManager();
         try
         {
-            var bun = am.LoadBundleFile(song.BundlePath);
+            using var fs = File.OpenRead(song.BundlePath);
+            var bun = am.LoadBundleFile(fs, song.BundlePath, unpackIfPacked: true);
             var afile = bun != null ? am.LoadAssetsFileFromBundle(bun, 0) : null;
             if (afile?.file == null) return slots;
             foreach (var info in afile.file.AssetInfos)
@@ -292,7 +293,8 @@ public static class GameBundleScanner
         var am = new AssetsManager();
         try
         {
-            var bun = am.LoadBundleFile(bundlePath);
+            using var fs = File.OpenRead(bundlePath);
+            var bun = am.LoadBundleFile(fs, bundlePath, unpackIfPacked: true);
             var afile = bun != null ? am.LoadAssetsFileFromBundle(bun, 0) : null;
             if (afile?.file == null) return null;
             foreach (var info in afile.file.AssetInfos)
@@ -327,7 +329,8 @@ public static class GameBundleScanner
         var am = new AssetsManager();
         try
         {
-            var bun = am.LoadBundleFile(bundlePath, unpackIfPacked: true);
+            using var fs = File.OpenRead(bundlePath);
+            var bun = am.LoadBundleFile(fs, bundlePath, unpackIfPacked: true);
             var afileInst = bun != null ? am.LoadAssetsFileFromBundle(bun, 0, loadDeps: false) : null;
             if (bun == null || afileInst?.file == null) return null;
             var textures = afileInst.file.GetAssetsOfType(AssetClassID.Texture2D);
@@ -458,7 +461,8 @@ public static class GameBundleScanner
         var am = new AssetsManager();
         try
         {
-            var bun = am.LoadBundleFile(bundlePath, unpackIfPacked: true);
+            using var fs = File.OpenRead(bundlePath);
+            var bun = am.LoadBundleFile(fs, bundlePath, unpackIfPacked: true);
             var afileInst = bun != null ? am.LoadAssetsFileFromBundle(bun, 0, loadDeps: false) : null;
             if (bun == null || afileInst?.file == null) return null;
             foreach (var info in afileInst.file.GetAssetsOfType(AssetClassID.AudioClip))
@@ -514,6 +518,8 @@ public static class GameBundleScanner
             return false;
         if (offset > dirSize || size > dirSize - offset)
             return false;
+        if (dirOffset > long.MaxValue - offset)
+            return false;
         if (streamLength >= 0)
         {
             if (dirOffset > streamLength || offset > streamLength - dirOffset)
@@ -540,6 +546,11 @@ public static class GameBundleScanner
         return true;
     }
 
+    private static bool MatchesDirectoryEntry(string dirName, string fileName) =>
+        dirName.Equals(fileName, StringComparison.OrdinalIgnoreCase) ||
+        dirName.EndsWith("/" + fileName, StringComparison.OrdinalIgnoreCase) ||
+        dirName.EndsWith("\\" + fileName, StringComparison.OrdinalIgnoreCase);
+
     private static bool IsValidStreamDataField(BundleFileInstance bunInst, AssetTypeValueField streamData)
     {
         if (streamData.IsDummy) return true;
@@ -555,8 +566,7 @@ public static class GameBundleScanner
         {
             foreach (var dir in dirs)
             {
-                if (dir.Name.Equals(fileName, StringComparison.OrdinalIgnoreCase) ||
-                    dir.Name.EndsWith(fileName, StringComparison.OrdinalIgnoreCase))
+                if (MatchesDirectoryEntry(dir.Name, fileName))
                 {
                     var reader = bunInst.file!.DataReader;
                     long streamLength = reader.BaseStream.CanSeek ? reader.BaseStream.Length : -1;
@@ -581,8 +591,7 @@ public static class GameBundleScanner
             {
                 foreach (var dir in dirs)
                 {
-                    if (dir.Name.Equals(fileName, StringComparison.OrdinalIgnoreCase) ||
-                        dir.Name.EndsWith(fileName, StringComparison.OrdinalIgnoreCase))
+                    if (MatchesDirectoryEntry(dir.Name, fileName))
                     {
                         var reader = bunInst.file!.DataReader;
                         long streamLength = reader.BaseStream.CanSeek ? reader.BaseStream.Length : -1;
@@ -597,6 +606,8 @@ public static class GameBundleScanner
         }
 
         var rawData = bf["m_AudioData"]["Array"];
-        return !rawData.IsDummy ? rawData.AsByteArray : null;
+        if (rawData.IsDummy) return null;
+        byte[]? bytes = rawData.AsByteArray;
+        return bytes != null && bytes.Length > 0 && bytes.Length <= MaxResourceBytes ? bytes : null;
     }
 }
