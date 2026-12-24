@@ -288,7 +288,7 @@ public partial class MainWindow : Window
             if (file == null || _isClosed) return;
             await using var stream = await file.OpenWriteAsync();
             if (stream.CanSeek) stream.SetLength(0);
-            await using var writer = new StreamWriter(stream);
+            await using var writer = new StreamWriter(stream, new System.Text.UTF8Encoding(false));
             await writer.WriteAsync(bms);
             if (!_isClosed)
                 StatusText.Text = WithWarning($"저장됨: {file.Name}", warning);
@@ -361,7 +361,8 @@ public partial class MainWindow : Window
                 var audio = GameBundleScanner.ExtractAudioBytes(song);
                 if (audio is { } a)
                 {
-                    File.WriteAllBytes(Path.Combine(outDir, $"music.{a.Ext}"), a.Bytes);
+                    string ext = FileNameSanitizer.Sanitize(a.Ext.TrimStart('.'), "ogg");
+                    File.WriteAllBytes(Path.Combine(outDir, $"music.{ext}"), a.Bytes);
                     audioSaved = true;
                 }
 
