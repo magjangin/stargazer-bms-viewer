@@ -29,7 +29,7 @@ public static class BmsExporter
             _ => "startrail"
         };
 
-        double initialBpm = double.IsFinite(chart.InitialBpm) && chart.InitialBpm > 0 ? chart.InitialBpm : 120.0;
+        double initialBpm = double.IsFinite(chart.InitialBpm) && Math.Round(chart.InitialBpm, 3) > 0 ? chart.InitialBpm : 120.0;
         var sb = new StringBuilder();
         sb.AppendLine("*---------------------- HEADER FIELD");
         sb.AppendLine("#PLAYER 1");
@@ -58,7 +58,7 @@ public static class BmsExporter
                     droppedBpmChanges++;
                     continue;
                 }
-                bpmIds[key] = (bpmIds.Count + 1).ToString("X2");
+                bpmIds[key] = (bpmIds.Count + 1).ToString("X2", CultureInfo.InvariantCulture);
             }
             // 같은 위치의 BPM 변경이 여러 개면 마지막 값만 유효
             if (emittedBpmChanges.Count > 0 && Math.Abs(emittedBpmChanges[^1].Beat - ev.MeasureBeat) < 1e-9)
@@ -197,6 +197,7 @@ public static class BmsExporter
     /// <summary>#BPM과 마디(1.0 = 4/4 한 마디) 위치에 놓인 BPM 변경만으로 계산한 차트 시각(초).</summary>
     public static double ChartSecondsAt(double initialBpm, IReadOnlyList<(double Beat, double Bpm)> bpmChanges, double beat, double beatShift = 0.0)
     {
+        if (!double.IsFinite(beat)) return 0.0;
         double sec = 0.0;
         double curBeat = 0.0;
         double bpm = double.IsFinite(initialBpm) && initialBpm > 0 ? initialBpm : 120.0;
