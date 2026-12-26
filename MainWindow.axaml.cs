@@ -93,6 +93,7 @@ public partial class MainWindow : Window
 
     private async Task ScanAsync()
     {
+        if (_isClosed) return;
         var game = SelectedGame;
         var root = PathBox.Text ?? string.Empty;
         int scanGen = ++_scanGeneration;

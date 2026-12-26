@@ -16,3 +16,11 @@ obj/
 Thumbs.db
 .DS_Store
 publish/
+
+# Secrets / local config
+.env
+.env.*
+*.pem
+*.key
+*.pfx
+*.p12

@@ -9,7 +9,7 @@
 - `Services/GameBundleScanner.cs`: `StreamingAssets\Tracks\*` 번들/manifest 스캔(폴더 목록용 `Tracks` 번들은 곡이 아니므로 제외), `AudioClip (track)`(`.ogg`) 추출, `StreamingAssets\Common\jackets` 커버 디코딩(in-place 행 반전으로 버퍼 할당 절감). `MaxResourceBytes = 512MB` 공통 상한과 `IsValidResourceSlice`·`IsValidTextureSize`·`m_StreamData` 범위 검사 및 `AssetsManager.UnloadAll(true)` 해제 적용. (공유 기반의 `Startrail`/`Grc` 분기는 이 뷰어 UI에서 비활성.)
 - `Services/BmsExporter.cs` / `Services/BmsEventGrid.cs`: `#BMSEDITER_PROFILE stargazer`(`16, 12, 13, 11`, `#WAV02 hold_start.wav` / `#WAV03 hold_end.wav`), `#BMSEDITER_OFFSET` 기록(`-TPO` ms), 768분할 배치·충돌 해소 및 병합 수 보고, `#BPM01~FF`(255종 상한), 비유한 BPM/좌표 가드, 헤더 개행 제거.
 - `Services/FileNameSanitizer.cs`: Windows 금지 문자/예약어 치환, UTF-16 서로게이트 쌍 절단 방지, 중복 파일명 번호 부여.
-- `StargazerBmsViewer.Tests/`: xUnit 단위 테스트 프로젝트(59개 테스트: BMS 출력 규칙, 파일명 정제, Mikazuki 파서·그리드 가드, 리소스/텍스처 경계값 검사).
+- `StargazerBmsViewer.Tests/`: xUnit 단위 테스트 프로젝트(62개 테스트: BMS 출력 규칙, 파일명 정제, Mikazuki 파서·그리드 가드, 리소스/텍스처 경계값 검사).
 
 ## 빌드·테스트·배포
 ```powershell
@@ -26,7 +26,7 @@ dotnet run --project "H:\source\repos\stargazer-bms-viewer\StargazerBmsViewer.cs
 - 예전에는 192분할에 먼저 반올림하고 칸이 겹칠 때만 768분할을 썼다. 그래서 5·7연음처럼 격자 밖에 놓인 노트가 최대 1/384마디(BPM 120에서 5.2ms) 어긋났다. **192분할로 되돌리지 말 것.**
 - 전체 168개 채보를 모드 파서로 다시 읽은 비교: 3ms 넘게 어긋난 노트 4 → 0개(최대 0.77ms). `startingpointremix` `03_S`만 달라졌으므로 다른 채보는 다시 뽑지 않아도 된다.
 - 두 판 비교(2026-12-23): 168개 채보의 이벤트가 두 판에서 모두 같다.
-- 테스트: `BmsEventGridPlacementTests` 포함 xUnit 59개 통과.
+- 테스트: `BmsEventGridPlacementTests` 포함 xUnit 62개 통과.
 
 ## 화면 모양 (2026-12-23)
 
